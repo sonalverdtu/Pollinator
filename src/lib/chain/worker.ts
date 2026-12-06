@@ -4,6 +4,7 @@ import { Prisma, PrismaClient, type ChainOperation } from '@prisma/client';
 import { prisma } from '../db';
 import { contextOf } from './operations';
 import { ChainTransport } from './transport';
+import { queueApprovalConfirmation } from '../whatsapp/chain-notices';
 import { OperationPayloadSchema, operationCalldata, requireBoundAuthorization, forwarderInterface, forwardRequest,
   OperationError, type ForwardAuthorization, type OperationPayload } from './protocol';
 
@@ -42,7 +43,9 @@ export class ChainWorker {
       await this.fail(op, 'The batch changed before submission. No transaction was broadcast.'); return;
     }
     requireBoundAuthorization(context, op.actorAddress, op.calldata, auth, op.signature);
-    const actor = await this.db.dashboardAccount.findFirst({ where: { walletAddress: { equals: op.actorAddress, mode: 'insensitive' }, active: true } });
+    // A WhatsApp-only beekeeper has no dashboard login: an active managed key with recorded consent stands in for it.
+    const actor = await this.db.dashboardAccount.findFirst({ where: { walletAddress: { equals: op.actorAddress, mode: 'insensitive' }, active: true } })
+      ?? await this.db.managedApproval.findFirst({ where: { operationId: op.id, signer: { active: true, address: op.actorAddress.toLowerCase() } } });
     if (!actor) { await this.fail(op, 'The actor account is inactive. A new approval is required.'); return; }
     if (!await this.chain.verify(context, auth, op.signature)) { await this.fail(op, 'The actor nonce or signature is no longer valid. Reconcile any external transaction.', true); return; }
     const signer = this.chain.relayer();
@@ -105,6 +108,7 @@ export class ChainWorker {
       const changed = await tx.honeyBatch.updateMany({ where: { id: op.batchId, pendingOperationId: op.id, version: op.expectedVersion }, data });
       if (changed.count !== 1) throw new OperationError('Projection version conflict');
       await tx.chainOperation.update({ where: { id: op.id }, data: { state: 'CONFIRMED', actorLock: null, receiptBlock: receipt.blockNumber, receiptBlockHash: receipt.blockHash, lastError: null } });
+      await queueApprovalConfirmation(tx, op);
     }, { isolationLevel: 'Serializable' });
   }
   private async confirm(op: ChainOperation) {

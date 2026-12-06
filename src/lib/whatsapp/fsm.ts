@@ -20,6 +20,7 @@ export enum ConversationState {
   HARVEST_TYPE            = 'HARVEST_TYPE',
   HARVEST_QUANTITY        = 'HARVEST_QUANTITY',
   HARVEST_CONFIRM         = 'HARVEST_CONFIRM',
+  HARVEST_APPROVE         = 'HARVEST_APPROVE',
   MENU_MARKET             = 'MENU_MARKET',
   ASK_QUESTION            = 'ASK_QUESTION',
   TRANSFER_BATCH_ID       = 'TRANSFER_BATCH_ID',
@@ -52,6 +53,7 @@ export interface SessionData {
   language?: string;      // Detected language code e.g. "hi", "en"
   registration?: RegistrationDraft;
   harvest_draft?: HarvestDraft;
+  pending_approval?: { operationId: string; batchCode: string };
 }
 
 export interface Session {

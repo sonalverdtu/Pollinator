@@ -73,8 +73,17 @@ export class OperationService {
     if (signing && session.walletAddress.toLowerCase() !== op.actorAddress.toLowerCase()) throw new OperationError('The enrolled actor must approve this operation with their wallet', 403);
     return op;
   }
+  /** For server-side signers that are not a dashboard session; the caller proves the actor's consent. */
+  async loadForActor(id: string, actorAddress: string) {
+    const op = await this.db.chainOperation.findUnique({ where: { id } });
+    if (!op || op.actorAddress.toLowerCase() !== actorAddress.toLowerCase()) throw new OperationError('Operation not found', 404);
+    return op;
+  }
   async authorization(id: string, session: SessionPayload) {
-    const op = await this.load(id, session, true);
+    return this.prepareAuthorization(await this.load(id, session, true));
+  }
+  async prepareAuthorization(op: ChainOperation) {
+    const id = op.id;
     if (op.state !== 'AWAITING_SIGNATURE') throw new OperationError('This operation no longer needs a signature');
     const context = await this.chain.assertContext(contextOf(op));
     const payload = OperationPayloadSchema.parse(op.payload);
@@ -110,7 +119,10 @@ export class OperationService {
     return auth;
   }
   async approve(id: string, session: SessionPayload, signature: string) {
-    const op = await this.load(id, session, true);
+    return this.submitApproval(await this.load(id, session, true), signature);
+  }
+  async submitApproval(op: ChainOperation, signature: string) {
+    const id = op.id;
     if (op.signature === signature && ['READY','SIGNED','SUBMITTED','CONFIRMED'].includes(op.state)) return op;
     if (op.state !== 'AWAITING_SIGNATURE' || !op.authorization) throw new OperationError('Prepare this operation before approving it');
     const auth = op.authorization as unknown as ForwardAuthorization;

@@ -199,6 +199,7 @@ model Beekeeper {
   kvicId     String?
   dashboardAccounts DashboardAccount[]
   wallet     String?      // Polygon wallet address
+  managedSigner ManagedSigner?
   hives      Hive[]
   batches    HoneyBatch[]
   inferences AIInference[]
@@ -463,4 +464,30 @@ model ScanAlert {
 
   @@index([resolved, createdAt])
   @@index([batchId])
+}
+
+// A beekeeper key held encrypted by the cooperative server. It signs only after the beekeeper confirms
+// one specific operation from their own WhatsApp number; the chain still records the beekeeper's address.
+model ManagedSigner {
+  id           String    @id @default(cuid())
+  beekeeperId  String    @unique
+  beekeeper    Beekeeper @relation(fields: [beekeeperId], references: [id], onDelete: Restrict)
+  address      String    @unique
+  encryptedKey String
+  active       Boolean   @default(true)
+  createdAt    DateTime  @default(now())
+  approvals    ManagedApproval[]
+}
+
+model ManagedApproval {
+  id          String        @id @default(cuid())
+  operationId String        @unique
+  signerId    String
+  signer      ManagedSigner @relation(fields: [signerId], references: [id], onDelete: Restrict)
+  waId        String
+  waMessageId String        @unique // Meta message ID of the beekeeper's confirming tap
+  notifiedAt  DateTime?
+  createdAt   DateTime      @default(now())
+
+  @@index([signerId, createdAt])
 }

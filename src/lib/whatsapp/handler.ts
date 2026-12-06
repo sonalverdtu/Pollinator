@@ -567,6 +567,20 @@ async function route(
   }
 
 
+  if (state === ConversationState.HARVEST_APPROVE) {
+    const pending = session.data.pending_approval;
+    if (pending && (buttonId === 'harvest_approve' || ['approve', 'yes', 'y', 'haan', 'हाँ'].includes(normalizedText))) {
+      await approvePendingHarvest(waId, message.id, beekeeper.id, pending, session.data, lang);
+      return;
+    }
+    await sessions().setSession(waId, ConversationState.MAIN_MENU, { ...session.data, pending_approval: undefined });
+    await messenger().sendText(waId, lang === 'hi'
+      ? `ठीक है, बैच ${pending?.batchCode ?? ''} अभी अनुमति की प्रतीक्षा में है। आपकी सहकारी संस्था डैशबोर्ड से इसे आगे बढ़ा सकती है।`
+      : `Okay. Batch ${pending?.batchCode ?? ''} stays pending approval. Your cooperative can follow it up from the dashboard.`, 'en');
+    await sendMainMenu(waId, lang);
+    return;
+  }
+
   if (
     buttonId === 'menu_harvest' ||
     normalizedText === 'harvest' ||
@@ -826,6 +840,24 @@ async function createHarvestBatch(
 
     const result = (await response.json()) as { batchCode: string; operationId?: string };
     if (!result.operationId) throw new Error('No stored operation was returned');
+    const { activeManagedSigner } = await import('../chain/managed-signing');
+    if (await activeManagedSigner(database(), beekeeper.id, beekeeper.wallet)) {
+      const kg = (harvest_draft.quantityGrams / 1000).toFixed(2);
+      const askText = lang === 'hi'
+        ? `फसल का अनुरोध सुरक्षित है।\nबैच: ${result.batchCode}\n🍯 ${harvest_draft.honeyType} · ${kg} किग्रा\n\nक्या इसे आपके नाम से ब्लॉकचेन पर दर्ज करें? आपकी सहकारी संस्था आपके लिए हस्ताक्षर रखती है और सिर्फ़ आपकी अनुमति पर इस्तेमाल करती है।`
+        : `Harvest request saved.\nBatch: ${result.batchCode}\n🍯 ${harvest_draft.honeyType} · ${kg} kg\n\nRecord it on the blockchain under your name? Your cooperative keeps your signing key and uses it only when you approve.`;
+      // Already localized: a model must never rewrite the batch identifier.
+      await messenger().sendButtons(waId, askText, [
+        { type: 'reply', reply: { id: 'harvest_approve', title: lang === 'hi' ? '✅ अनुमति दें' : '✅ Approve' } },
+        { type: 'reply', reply: { id: 'harvest_later', title: lang === 'hi' ? 'बाद में' : 'Later' } },
+      ], 'en');
+      await sessions().setSession(waId, ConversationState.HARVEST_APPROVE, {
+        ...sessionData,
+        harvest_draft: undefined,
+        pending_approval: { operationId: result.operationId, batchCode: result.batchCode },
+      });
+      return;
+    }
     const approvalUrl = `${appUrl}/dashboard/operations/${encodeURIComponent(result.operationId)}`;
     const successText = lang === 'hi' ? `फसल का अनुरोध सुरक्षित है। ब्लॉकचेन पुष्टि अभी बाकी है।\nबैच: ${result.batchCode}\nअपने स्वीकृत खाते से जाँचें और अनुमति दें: ${approvalUrl}` : `Harvest request saved. Blockchain confirmation is pending.\nBatch: ${result.batchCode}\nReview and approve from your enrolled account: ${approvalUrl}`;
 
@@ -841,6 +873,34 @@ async function createHarvestBatch(
     console.error('[handler] Harvest preparation unavailable.');
     await messenger().sendText(waId, t(lang, 'error_generic'), lang);
   }
+}
+
+async function approvePendingHarvest(
+  waId: string,
+  messageId: string,
+  beekeeperId: string,
+  pending: { operationId: string; batchCode: string },
+  sessionData: SessionData,
+  lang: SupportedLanguage
+): Promise<void> {
+  const { approveFromWhatsApp } = await import('../chain/managed-signing');
+  const { operationService } = await import('../chain/operations');
+  try {
+    await approveFromWhatsApp(prisma, operationService, { operationId: pending.operationId, beekeeperId, waId, waMessageId: messageId });
+  } catch {
+    // Keep the request pending; a durable retry could sign twice in the user's mind, so ask them to tap again.
+    await messenger().sendButtons(waId, lang === 'hi'
+      ? `अभी अनुमति दर्ज नहीं हो सकी। बैच ${pending.batchCode} सुरक्षित है। थोड़ी देर बाद फिर से कोशिश करें।`
+      : `The approval could not be recorded just now. Batch ${pending.batchCode} is safe. Please try again in a moment.`, [
+      { type: 'reply', reply: { id: 'harvest_approve', title: lang === 'hi' ? '✅ फिर कोशिश करें' : '✅ Try again' } },
+      { type: 'reply', reply: { id: 'harvest_later', title: lang === 'hi' ? 'बाद में' : 'Later' } },
+    ], 'en');
+    return;
+  }
+  await sessions().setSession(waId, ConversationState.MAIN_MENU, { ...sessionData, pending_approval: undefined });
+  await messenger().sendText(waId, lang === 'hi'
+    ? `✍️ अनुमति मिल गई। बैच ${pending.batchCode} ब्लॉकचेन पर भेजा जा रहा है; पुष्टि होते ही हम आपको बताएँगे।`
+    : `✍️ Approved. Batch ${pending.batchCode} is being recorded on the blockchain; we'll message you when it's confirmed.`, 'en');
 }
 
 function extractText(message: MetaMessage): string {
