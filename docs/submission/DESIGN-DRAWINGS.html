@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Honey Chain Design Drawings</title>
+<style>
+  :root { --ink: #1b1b1b; --muted: #5a5a5a; --rule: #9a9a9a; --bg: #fff; --honey: #b7791f; --honey-tint: #fdf3e1; --red: #b42318; --red-tint: #fdecea; --plan: #6b6b6b; }
+  @page { size: A4 landscape; margin: 9mm 10mm; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 10pt/1.35 "Segoe UI", Arial, sans-serif; }
+  .page { max-width: 277mm; margin: 0 auto 24px; padding: 10px 14px; }
+  .page + .page { break-before: page; }
+  header { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 2px solid var(--ink); padding-bottom: 4px; margin-bottom: 8px; }
+  h1 { font-size: 14pt; margin: 0; }
+  header span { font-size: 9pt; color: var(--muted); }
+  svg { width: 100%; height: auto; display: block; }
+  svg text { font-family: "Segoe UI", Arial, sans-serif; fill: var(--ink); }
+  .legend { display: flex; gap: 22px; font-size: 8.5pt; color: var(--muted); margin-top: 4px; flex-wrap: wrap; }
+  .legend i { display: inline-block; width: 26px; height: 0; border-top: 2px solid var(--ink); vertical-align: middle; margin-right: 6px; }
+  .legend i.dash { border-top-style: dashed; border-color: var(--plan); }
+  .legend i.red { border-color: var(--red); border-top-style: dashed; }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 6px; font-size: 9pt; }
+  .cols h2 { font-size: 10pt; margin: 0 0 4px; }
+  .cols ol, .cols ul { margin: 0; padding-left: 18px; }
+  .cols li { margin-bottom: 3px; }
+  table { border-collapse: collapse; width: 100%; font-size: 9pt; }
+  th, td { border: 1px solid var(--rule); padding: 3px 6px; text-align: left; }
+  th { background: #f1f1f1; }
+  td:not(:last-child) { white-space: nowrap; }
+  .note { font-size: 8.5pt; color: var(--muted); }
+  .print { position: fixed; right: 16px; bottom: 16px; padding: 8px 14px; font: inherit; cursor: pointer; }
+  @media print { .print { display: none; } .page { padding: 0; margin: 0; } }
+</style>
+</head>
+<body>
+<button class="print" onclick="window.print()">Print / Save PDF</button>
+
+<section class="page">
+  <header><h1>1 · System architecture — Honey Chain</h1><span>Team Forager · SEVA 2026 · drawing 1 of 3</span></header>
+  <svg id="arch" viewBox="0 0 1100 665" role="img" aria-label="System architecture"></svg>
+  <div class="legend">
+    <span><i></i>Built and tested locally</span>
+    <span><i class="dash"></i>Phase 2: firmware written, hardware not built</span>
+    <span>Blockchain: local test chain today; Polygon Amoy test network is Days 1–10 of the plan.</span>
+  </div>
+</section>
+
+<section class="page">
+  <header><h1>2 · Batch life cycle and contract rules</h1><span>contracts/HoneyChain.sol · drawing 2 of 3</span></header>
+  <svg id="states" viewBox="0 0 1100 330" role="img" aria-label="Batch state machine"></svg>
+  <div class="legend">
+    <span><i></i>Allowed transition (signed by the actor named on the arrow)</span>
+    <span><i class="red"></i>Recall by admin, from any stage</span>
+  </div>
+  <div class="cols">
+    <div>
+      <h2>Rules the contract enforces (not just the app)</h2>
+      <ol>
+        <li><b>Custody:</b> only the batch's current custodian can hand it over or act on it.</li>
+        <li><b>Independent lab:</b> only an account with the lab role, and never the batch's own beekeeper, can mark it LabVerified. The lab records the SHA-256 hash of its report.</li>
+        <li><b>No dilution:</b> a batch can be packed once, and jar count × jar weight must not exceed the harvested weight.</li>
+        <li><b>Recall:</b> the admin can recall a batch, even while the contract is paused for an emergency.</li>
+        <li><b>Relayer:</b> the account that pays gas holds no admin or supply-chain role. Every action is signed by its actor (EIP-712) and checked by the ERC-2771 forwarder.</li>
+      </ol>
+    </div>
+    <div>
+      <h2>Worked example: the packing limit</h2>
+      <table>
+        <tr><th>Harvest</th><th>Packing request</th><th>Total</th><th>Result</th></tr>
+        <tr><td>25 kg</td><td>50 jars × 500 g</td><td>25.0 kg</td><td>Accepted</td></tr>
+        <tr><td>25 kg</td><td>51 jars × 500 g</td><td>25.5 kg</td><td>Rejected: "Packaged quantity exceeds harvested quantity"</td></tr>
+        <tr><td>25 kg</td><td>a second packing</td><td>–</td><td>Rejected: "Batch already packaged"</td></tr>
+      </table>
+      <h2 style="margin-top:8px">Measured gas per step (Hardhat, 29 Oct 2026)</h2>
+      <table>
+        <tr><th>Step</th><th>Gas</th></tr>
+        <tr><td>Harvest (create batch)</td><td>300,361</td></tr>
+        <tr><td>Lab verification</td><td>106,082</td></tr>
+        <tr><td>Packing</td><td>58,562</td></tr>
+        <tr><td>Each handover or sale (6 in total)</td><td>40,089–47,776</td></tr>
+        <tr><td><b>Full life cycle, through the relayer</b></td><td><b>≈ 1.08 million ≈ ₹2.7 on Polygon mainnet</b></td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="page">
+  <header><h1>3 · Sensor hive wiring (phase 2, planned)</h1><span>firmware/HoneyChainHive · drawing 3 of 3</span></header>
+  <svg id="wiring" viewBox="0 0 1100 420" role="img" aria-label="Sensor hive wiring"></svg>
+  <div class="cols">
+    <div>
+      <h2>Pin map (from HoneyChainHive.ino)</h2>
+      <table>
+        <tr><th>Module</th><th>Module pin</th><th>ESP32 pin</th></tr>
+        <tr><td>BME280 (I2C 0x76 or 0x77)</td><td>SDA / SCL</td><td>GPIO21 / GPIO22</td></tr>
+        <tr><td>DS3231 clock (I2C 0x68)</td><td>SDA / SCL</td><td>GPIO21 / GPIO22 (shared bus)</td></tr>
+        <tr><td>HX711 amplifier</td><td>DT / SCK</td><td>GPIO32 / GPIO33</td></tr>
+        <tr><td>All modules</td><td>VCC / GND</td><td>3V3 / GND</td></tr>
+        <tr><td>4 load cells</td><td>E+, E−, A+, A−</td><td>to HX711 (full bridge)</td></tr>
+      </table>
+    </div>
+    <div>
+      <h2>How it works</h2>
+      <ul>
+        <li>Every 5 minutes the ESP32 reads temperature, humidity, pressure and gross hive weight, timestamps it from the DS3231, and signs it (HMAC-SHA256, per-device key).</li>
+        <li>Readings are stored on the device and sent over Bluetooth (paired with a code) to the beekeeper's phone, which forwards them to the server over TLS.</li>
+        <li>A missing or uncalibrated sensor sends no value rather than a zero. The scale is calibrated with a known mass: countsPerKg = (loaded − tare) ÷ mass.</li>
+        <li><b>Not yet done:</b> no board has been built; power draw, battery life, enclosure heat and Bluetooth range are untested. Power estimate: 80–130 mA with Bluetooth on → about 1.6–2.6 days on two 18650 cells without sun.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<script>
+const NS = 'http://www.w3.org/2000/svg';
+function el(svg, name, attrs, text) {
+  const node = document.createElementNS(NS, name);
+  for (const [key, value] of Object.entries(attrs)) node.setAttribute(key, value);
+  if (text != null) node.textContent = text;
+  svg.appendChild(node);
+  return node;
+}
+function defs(svg) {
+  const d = el(svg, 'defs', {});
+  for (const [id, color] of [['arrow', '#1b1b1b'], ['arrow-plan', '#6b6b6b'], ['arrow-red', '#b42318']]) {
+    const m = el(d, 'marker', { id: svg.id + id, viewBox: '0 0 10 10', refX: 9, refY: 5, markerWidth: 7, markerHeight: 7, orient: 'auto-start-reverse' });
+    el(m, 'path', { d: 'M0,0 L10,5 L0,10 z', fill: color });
+  }
+}
+// kind: 'built' | 'plan' | 'key' (highlighted) | 'red'
+function box(svg, b) {
+  const kind = b.kind || 'built';
+  const stroke = kind === 'plan' ? '#6b6b6b' : kind === 'red' ? '#b42318' : '#1b1b1b';
+  const fill = kind === 'key' ? '#fdf3e1' : kind === 'red' ? '#fdecea' : '#ffffff';
+  el(svg, 'rect', { x: b.x, y: b.y, width: b.w, height: b.h, rx: 8, fill, stroke, 'stroke-width': kind === 'key' ? 2.2 : 1.6, 'stroke-dasharray': kind === 'plan' || kind === 'red' ? '6 4' : 'none' });
+  const lines = (b.sub || '').split('\n').filter(Boolean);
+  const total = 18 + lines.length * 15;
+  let y = b.y + (b.h - total) / 2 + 14;
+  el(svg, 'text', { x: b.x + b.w / 2, y, 'text-anchor': 'middle', 'font-size': 14.5, 'font-weight': 700 }, b.title);
+  for (const line of lines) { y += 16; el(svg, 'text', { x: b.x + b.w / 2, y, 'text-anchor': 'middle', 'font-size': 12, fill: '#444' }, line); }
+}
+function arrow(svg, points, label, opts = {}) {
+  const color = opts.plan ? '#6b6b6b' : opts.red ? '#b42318' : '#1b1b1b';
+  const marker = opts.plan ? 'arrow-plan' : opts.red ? 'arrow-red' : 'arrow';
+  el(svg, 'polyline', { points: points.map(p => p.join(',')).join(' '), fill: 'none', stroke: color, 'stroke-width': 1.6,
+    'stroke-dasharray': opts.plan || opts.red ? '6 4' : 'none', 'marker-end': `url(#${svg.id}${marker})` });
+  if (label) {
+    const [lx, ly] = opts.at || [(points[0][0] + points[points.length - 1][0]) / 2, (points[0][1] + points[points.length - 1][1]) / 2 - 6];
+    el(svg, 'text', { x: lx, y: ly, 'text-anchor': opts.anchor || 'middle', 'font-size': 11.5, fill: color, 'font-style': 'italic' }, label);
+  }
+}
+
+// Drawing 1: architecture
+{
+  const s = document.getElementById('arch'); defs(s);
+  [
+    { x: 20, y: 30, w: 180, h: 70, title: 'Beekeeper', sub: 'WhatsApp: text,\nvoice note, photo', kind: 'key' },
+    { x: 240, y: 30, w: 170, h: 70, title: 'Meta WhatsApp', sub: 'Cloud API' },
+    { x: 450, y: 30, w: 200, h: 70, title: 'Webhook + inbox', sub: 'checks Meta signature,\nsaves message first' },
+    { x: 690, y: 30, w: 170, h: 70, title: 'Worker', sub: 'up to 5 retries,\nthen review' },
+    { x: 900, y: 8, w: 180, h: 58, title: 'Gemini', sub: 'speech + language, 3 models' },
+    { x: 900, y: 74, w: 180, h: 58, title: 'Varroa model', sub: 'YOLO11 on AWS Lambda' },
+    { x: 20, y: 170, w: 180, h: 90, title: 'Web dashboard', sub: 'processor, lab, distributor,\nretailer, admin' },
+    { x: 450, y: 170, w: 410, h: 90, title: 'Next.js server', sub: 'batch, custody, lab, packing and recall services\nPostgreSQL: accounts, batches, scans, readings', kind: 'key' },
+    { x: 900, y: 170, w: 180, h: 90, title: 'IPFS', sub: 'lab reports, batch files\n(only SHA-256 on-chain)' },
+    { x: 20, y: 320, w: 180, h: 80, title: 'Actor signs', sub: 'EIP-712, from enrolled\naccount (wallet)' },
+    { x: 240, y: 320, w: 170, h: 80, title: 'Relayer', sub: 'pays gas,\nno admin rights' },
+    { x: 450, y: 320, w: 200, h: 80, title: 'ERC-2771 forwarder', sub: 'checks signature,\nnonce, deadline' },
+    { x: 690, y: 310, w: 390, h: 100, title: 'HoneyChain v2 registry', sub: 'only the custodian acts · lab ≠ beekeeper\npack once, jars ≤ harvest\nrecall works even when paused', kind: 'key' },
+    { x: 20, y: 470, w: 180, h: 80, title: 'Buyer', sub: 'scans the jar with\na phone camera' },
+    { x: 240, y: 470, w: 170, h: 80, title: 'Jar QR code', sub: 'one signed token\nper jar' },
+    { x: 450, y: 470, w: 200, h: 80, title: 'Verify page', sub: 'origin, handovers, recall,\nreport MATCH / MISMATCH' },
+    { x: 690, y: 470, w: 390, h: 80, title: 'Copied-label check', sub: '> 100 km apart at > 850 km/h, or 25+ scans\n→ alert on the admin dashboard' },
+    { x: 20, y: 590, w: 180, h: 66, title: 'Sensor hive', sub: 'ESP32 · BME280\nHX711 · DS3231', kind: 'plan' },
+    { x: 240, y: 590, w: 170, h: 66, title: "Beekeeper's phone", sub: 'Bluetooth gateway', kind: 'plan' },
+    { x: 450, y: 590, w: 200, h: 66, title: 'Telemetry API', sub: 'signature, sequence,\n7-day window' },
+    { x: 690, y: 590, w: 390, h: 66, title: 'Hive health score (rules v2)', sub: "dashboard and WhatsApp 'Hive status'" },
+  ].forEach(b => box(s, b));
+  arrow(s, [[200, 65], [238, 65]]);
+  arrow(s, [[410, 65], [448, 65]]);
+  arrow(s, [[650, 65], [688, 65]]);
+  arrow(s, [[860, 55], [898, 38]]);
+  arrow(s, [[860, 78], [898, 100]]);
+  arrow(s, [[775, 100], [775, 168]], 'intent', { at: [790, 140], anchor: 'start' });
+  arrow(s, [[200, 215], [448, 215]], 'actions');
+  arrow(s, [[860, 215], [898, 215]]);
+  arrow(s, [[470, 260], [470, 290], [110, 290], [110, 318]], 'approval request to the actor', { at: [290, 284] });
+  arrow(s, [[200, 360], [238, 360]]);
+  arrow(s, [[410, 360], [448, 360]]);
+  arrow(s, [[650, 360], [688, 360]]);
+  arrow(s, [[200, 510], [238, 510]]);
+  arrow(s, [[410, 510], [448, 510]]);
+  arrow(s, [[650, 510], [688, 510]]);
+  arrow(s, [[800, 410], [800, 440], [600, 440], [600, 468]], 'reads batch state', { at: [700, 434] });
+  arrow(s, [[200, 623], [238, 623]], 'BLE', { plan: true, at: [219, 616] });
+  arrow(s, [[410, 623], [448, 623]], 'TLS', { plan: true, at: [429, 616] });
+  arrow(s, [[650, 623], [688, 623]]);
+}
+
+// Drawing 2: batch states
+{
+  const s = document.getElementById('states'); defs(s);
+  [
+    { x: 20, y: 40, w: 200, h: 80, title: 'Harvested', sub: 'beekeeper creates batch;\nweight recorded', kind: 'key' },
+    { x: 300, y: 40, w: 200, h: 80, title: 'Processed', sub: 'processor has custody,\nsends to lab' },
+    { x: 580, y: 40, w: 200, h: 80, title: 'LabVerified', sub: 'lab records the\nreport hash', kind: 'key' },
+    { x: 860, y: 40, w: 220, h: 80, title: 'Packaged', sub: 'once only;\njars × weight ≤ harvest', kind: 'key' },
+    { x: 300, y: 220, w: 200, h: 80, title: 'InDistribution', sub: 'distributor has custody' },
+    { x: 580, y: 220, w: 200, h: 80, title: 'AtRetail', sub: 'retailer has custody' },
+    { x: 860, y: 220, w: 220, h: 80, title: 'Sold', sub: 'retailer records the sale;\nfinal state' },
+    { x: 20, y: 220, w: 200, h: 80, title: 'Recalled', sub: 'admin, from any stage,\neven while paused', kind: 'red' },
+  ].forEach(b => box(s, b));
+  arrow(s, [[220, 80], [298, 80]], 'beekeeper → processor', { at: [260, 32] });
+  arrow(s, [[500, 80], [578, 80]], 'lab (≠ beekeeper)', { at: [540, 32] });
+  arrow(s, [[780, 80], [858, 80]], 'lab → processor', { at: [820, 32] });
+  arrow(s, [[970, 120], [970, 170], [400, 170], [400, 218]], 'processor → distributor', { at: [685, 162] });
+  arrow(s, [[500, 260], [578, 260]], 'distributor', { at: [540, 252] });
+  arrow(s, [[780, 260], [858, 260]], 'retailer', { at: [820, 252] });
+  arrow(s, [[120, 120], [120, 218]], 'any stage', { red: true, at: [130, 172], anchor: 'start' });
+}
+
+// Drawing 3: wiring
+{
+  const s = document.getElementById('wiring'); defs(s);
+  [
+    { x: 420, y: 120, w: 260, h: 170, title: 'ESP32 DevKit (WROOM-32)', sub: 'GPIO21 SDA · GPIO22 SCL\nGPIO32 HX711 DT · GPIO33 HX711 SCK\n3V3 · GND\nBluetooth LE to the phone', kind: 'key' },
+    { x: 30, y: 30, w: 250, h: 100, title: 'BME280', sub: 'temperature, humidity, pressure\nI2C address 0x76 (or 0x77)', kind: 'plan' },
+    { x: 30, y: 200, w: 250, h: 100, title: 'DS3231 clock', sub: 'I2C address 0x68\nCR2032 backup cell', kind: 'plan' },
+    { x: 820, y: 30, w: 250, h: 100, title: 'HX711 amplifier', sub: '24-bit load-cell ADC\nE+ E− A+ A− to the cells', kind: 'plan' },
+    { x: 820, y: 200, w: 250, h: 100, title: '4 × 50 kg load cells', sub: 'one under each hive corner,\nwired as a full bridge', kind: 'plan' },
+    { x: 420, y: 340, w: 260, h: 70, title: 'Power (planned)', sub: '2 × 18650, TP4056 solar charger,\n3.3 V regulator → 3V3 / GND', kind: 'plan' },
+    { x: 30, y: 340, w: 250, h: 70, title: "Beekeeper's phone", sub: 'paired by code; forwards to server', kind: 'plan' },
+  ].forEach(b => box(s, b));
+  arrow(s, [[280, 80], [350, 80], [350, 170], [418, 170]], 'I2C: SDA→21, SCL→22', { plan: true, at: [285, 72], anchor: 'start' });
+  arrow(s, [[280, 250], [350, 250], [350, 200], [418, 200]], 'same I2C bus', { plan: true, at: [288, 268], anchor: 'start' });
+  arrow(s, [[820, 80], [750, 80], [750, 180], [682, 180]], 'DT→32, SCK→33', { plan: true, at: [815, 72], anchor: 'end' });
+  arrow(s, [[945, 200], [945, 132]], 'E+ E− A+ A−', { plan: true, at: [955, 170], anchor: 'start' });
+  arrow(s, [[550, 340], [550, 292]], '3V3 / GND', { plan: true, at: [560, 320], anchor: 'start' });
+  arrow(s, [[420, 270], [350, 270], [350, 375], [282, 375]], 'BLE', { plan: true, at: [356, 330], anchor: 'start' });
+}
+</script>
+</body>
+</html>

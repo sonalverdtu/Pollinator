@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Beekeeper Phone Interview</title>
+<style>
+  :root { --ink: #111; --muted: #555; --rule: #999; --bg: #fff; --tint: #f3f3f3; }
+  @page { size: A4; margin: 10mm 11mm; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+         font: 9.2pt/1.28 "Segoe UI", "Nirmala UI", "Noto Sans Devanagari", "Mangal", Arial, sans-serif; }
+  .sheet { max-width: 190mm; margin: 0 auto; padding: 8px 12px; }
+  header { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 2px solid var(--ink); padding-bottom: 4px; }
+  h1 { font-size: 13pt; margin: 0; }
+  h1 small { font-weight: 400; color: var(--muted); font-size: 9pt; }
+  .meta { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px 10px; margin: 6px 0; }
+  .meta div { border-bottom: 1px solid var(--rule); padding-top: 9px; font-size: 8.5pt; color: var(--muted); }
+  .say { background: var(--tint); padding: 6px 8px; margin: 6px 0; border-left: 3px solid var(--ink); }
+  .say p { margin: 0 0 4px; }
+  h2 { font-size: 10.5pt; margin: 6px 0 3px; padding: 2px 6px; background: var(--ink); color: #fff; }
+  ol { margin: 0; padding: 0; list-style: none; }
+  li { margin: 0 0 1px; break-inside: avoid; }
+  .q { font-weight: 600; }
+  .q b { display: inline-block; min-width: 24px; }
+  .hi { display: block; padding-left: 24px; color: #222; }
+  .ans { display: block; margin-left: 24px; border-bottom: 1px solid var(--rule); height: 15px; }
+  .ans.tall { height: 26px; }
+  .opts { display: block; padding-left: 24px; }
+  .opts span { white-space: nowrap; margin-right: 10px; }
+  .box::before { content: "☐ "; }
+  .note { font-size: 8.5pt; color: var(--muted); }
+  .numbers { display: grid; grid-template-columns: repeat(4, 1fr); border: 1.5px solid var(--ink); margin-top: 4px; }
+  .numbers div { padding: 3px 5px 14px; border-right: 1px solid var(--rule); border-bottom: 1px solid var(--rule); font-size: 8.5pt; }
+  .print { position: fixed; right: 16px; bottom: 16px; padding: 8px 14px; font: inherit; cursor: pointer; }
+  @media print { .print { display: none; } .sheet { padding: 0; } }
+</style>
+</head>
+<body>
+<button class="print" onclick="window.print()">Print / Save PDF</button>
+<div class="sheet">
+
+<header>
+  <h1>Beekeeper Phone Interview — फ़ोन पर बातचीत <small>Team Forager · SEVA 2026</small></h1>
+  <span class="note">~10 min · one sheet per call</span>
+</header>
+
+<div class="meta">
+  <div>Code (B1/B2/B3)</div><div>Found via (IndiaMART, YouTube…)</div><div>District, state</div><div>Date</div><div>Call length</div>
+</div>
+
+<div class="say">
+  <p><b>1. WhatsApp them first / पहले WhatsApp भेजें:</b> नमस्ते जी, हम दिल्ली टेक्नोलॉजिकल यूनिवर्सिटी (DTU) के छात्र हैं। हम मधुमक्खी पालकों के लिए WhatsApp पर चलने वाला एक मुफ़्त प्रोटोटाइप बना रहे हैं — शहद की शुद्धता का सबूत और बक्सों की देखभाल के लिए। क्या आप 10 मिनट फ़ोन पर अपना अनुभव बता सकते हैं? आपकी सुविधा का समय बताइए। धन्यवाद! — [नाम], टीम Forager</p>
+  <p><b>2. Start of the call / कॉल की शुरुआत:</b> यह बातचीत आपकी मर्ज़ी से है, आप कभी भी रुक सकते हैं। आपका नाम और नंबर कहीं प्रकाशित नहीं होगा। क्या मैं नोट्स ले सकता हूँ / रिकॉर्ड कर सकता हूँ?</p>
+  <span class="box">notes only / सिर्फ़ नोट्स</span>&nbsp;&nbsp;
+  <span class="box">audio recording OK / रिकॉर्डिंग ठीक है</span>&nbsp;&nbsp;
+  <span class="box">chat screenshot OK, number hidden / चैट स्क्रीनशॉट (नंबर छिपाकर)</span>&nbsp;&nbsp;
+  <span class="box">anonymous quote OK / बिना नाम के उद्धरण</span>
+</div>
+
+<h2>Questions · सवाल</h2>
+<ol>
+  <li><span class="q"><b>P1</b>How many years keeping bees? How many boxes now?</span>
+      <span class="hi">कितने साल से मधुमक्खी पालन कर रहे हैं? अभी कितने बक्से हैं?</span><span class="ans"></span></li>
+  <li><span class="q"><b>P2</b>Last harvest: how many kg, which month, which flower?</span>
+      <span class="hi">पिछली बार कितना शहद निकला (किलो), किस महीने, किस फूल का?</span><span class="ans"></span></li>
+  <li><span class="q"><b>P3</b>Who did you sell it to, at what ₹/kg? How was the price decided?</span>
+      <span class="hi">शहद किसे बेचा, कितने रुपये किलो? दाम कैसे तय हुआ?</span>
+      <span class="opts"><span class="box">trader / व्यापारी</span><span class="box">processor / कंपनी</span><span class="box">co-op, FPO / सहकारी</span><span class="box">direct / सीधे ग्राहक</span><span class="box">own brand / अपना ब्रांड</span></span><span class="ans"></span></li>
+  <li><span class="q"><b>P4</b>Has a buyer ever cut your price or returned honey over purity or moisture? One example.</span>
+      <span class="hi">क्या कभी खरीदार ने शुद्धता या नमी के नाम पर दाम काटा या शहद लौटाया? एक उदाहरण।</span><span class="ans"></span></li>
+  <li><span class="q"><b>P5</b>Does cheap or fake honey in the market hurt your sales?</span>
+      <span class="hi">क्या बाज़ार के सस्ते या नकली शहद से आपकी बिक्री पर असर पड़ता है?</span><span class="ans"></span></li>
+  <li><span class="q"><b>P6</b>If you could prove your honey is pure and from your boxes (lab test + QR), would buyers pay more? What would you pay for one lab test?</span>
+      <span class="hi">अगर आप साबित कर सकें कि शहद शुद्ध है और आपके बक्सों का है (लैब टेस्ट + QR), तो क्या खरीदार ज़्यादा देंगे? एक लैब टेस्ट के लिए आप कितना दे सकते हैं?</span><span class="ans"></span></li>
+  <li><span class="q"><b>P7</b>Colonies lost in the last 12 months? Main cause? How do you find out a box has a problem?</span>
+      <span class="hi">पिछले 12 महीनों में कितनी कॉलोनी गईं? मुख्य कारण? बक्से में दिक्कत का पता कैसे चलता है?</span>
+      <span class="opts"><span class="box">heat / गर्मी</span><span class="box">varroa / वरोआ</span><span class="box">pesticide / कीटनाशक</span><span class="box">swarming / भाग जाना</span><span class="box">wax moth, ants / मोमी कीड़ा</span><span class="box">other / अन्य</span></span><span class="ans"></span></li>
+  <li><span class="q"><b>P8</b>Phone and language</span>
+      <span class="opts"><span class="box">smartphone</span><span class="box">keypad</span><span class="box">WhatsApp</span><span class="box">sends voice notes</span><span class="box">network at apiary</span><span class="box">हिंदी</span><span class="box">पंजाबी</span><span class="box">other: ____</span></span></li>
+  <li><span class="q"><b>P9</b>Try the bot now. Send them the bot number (______________) and ask them to send a voice note: "आज शहद का भाव क्या है?" Did it reply? What did they say?</span>
+      <span class="hi">बॉट का नंबर भेजें और वॉइस नोट भिजवाएँ। क्या जवाब आया? उन्होंने क्या कहा? <span class="note">(Photo scan works only after they register in the bot; skip it if they don't want to.)</span></span><span class="ans tall"></span></li>
+  <li><span class="q"><b>P10</b>Your biggest problem in beekeeping right now? What would stop you using this?</span>
+      <span class="hi">अभी सबसे बड़ी परेशानी क्या है? किस वजह से आप इसे इस्तेमाल नहीं करेंगे? (उन्हीं के शब्दों में)</span><span class="ans tall"></span></li>
+</ol>
+
+<div class="say">
+  <p><b>3. Before hanging up / कॉल ख़त्म करने से पहले:</b> धन्यवाद! क्या आप किसी और मधुमक्खी पालक को जानते हैं जो बात करना चाहें? <span class="note">(Ask every time: one beekeeper usually knows others.)</span></p>
+  <span class="ans" style="margin-left:0"></span>
+</div>
+
+<h2>Quick numbers for the slides</h2>
+<div class="numbers">
+  <div>Boxes now</div><div>Last harvest (kg)</div><div>Price got (₹/kg)</div><div>Colonies lost (12 mo)</div>
+  <div>Sold to</div><div>WhatsApp + voice notes? Y/N</div><div>Bot replied to voice? Y/N</div><div>Would try it? Y/N</div>
+</div>
+<p class="note">Keep names and numbers in private notes only; use B1, B2, B3 in slides. Blur numbers in any screenshot. Describe it as a student prototype; promise no income or diagnosis.</p>
+
+</div>
+</body>
+</html>

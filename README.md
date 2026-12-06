@@ -1,43 +1,49 @@
-# Honey Chain / Pollinator
+# Pollinator (Honey Chain)
 
-Honey Chain is a prototype for beekeeper cooperatives: record a honey harvest, obtain an independent laboratory attestation, track custody, package a bounded jar inventory, and let consumers inspect evidence and recalls using a QR label. WhatsApp and smart-hive assistance support the farmer workflow.
+**Proof of origin and hive health for every jar of honey, for beekeepers who only use WhatsApp.**
 
-**Current status: 23 October 2026.** Local software integration is working for actor-approved batch operations and authenticated phone-to-MQTT delivery. A real MetaMask signature now completes one synthetic local processing operation through the production-mode web app, separate relayer, successful receipt and confirmed browser UI; see the [combined verification evidence](docs/qa/metamask-local-e2e.json). No public chain deployment, completed field pilot, physical device validation or measured AI accuracy is claimed. Team, institution and beneficiary details are pending; fieldwork has not started.
+Team Forager · Delhi Technological University · SEVA First Innovation Challenge 2026 · Category II · REG-001-OP-298
 
-## Documentation
+A beekeeper logs a harvest on WhatsApp by voice or text, in Hindi or English, and approves it with one tap: no app, no wallet, no fees. An enrolled lab, never the producer, attaches its report. The batch can be packed only once, and never into more jars than it weighed. Each jar gets its own signed QR code, so a buyer can see the origin, the lab report and every handover. A recall reaches the next person who scans. In the same chat, the beekeeper can check hive readings and screen a frame photo for Varroa mites.
 
-**Current scope:** [final local integration](docs/20-FINAL-LOCAL-INTEGRATION.md), excluding public deployment and IoT at the user's request. Local rehearsal and browser acceptance are tracked separately there. The earlier [checklist](docs/15-MAIN-FLOW-VERIFICATION.md) includes public-network gates outside this revised scope. Main `.env` and isolated `.env.integration` remain separate.
+## What is real today, and what isn't
 
-The [phased publication record](docs/21-PHASED-PUBLICATION.md) explains the separate commits/pushes, fresh validation, private-file exclusions and separate IoT publication approval. External MetaMask approval has passed for the isolated local operation; public-network approval/deployment remains unverified and WhatsApp activation remains deferred.
+| Part | Status |
+|---|---|
+| Harvest → lab → custody → pack once → per-jar QR → scan → recall | Working end to end |
+| WhatsApp bot, text and Hindi voice notes | Working with a real phone on Meta's test number |
+| One-tap harvest approval in WhatsApp, no wallet | Working on the local test chain |
+| Varroa photo screening (YOLO11 on AWS Lambda) | Answers in about 5 s. Accuracy not yet measured. |
+| Hive health score | Rules for temperature, humidity and a sudden weight drop (possible swarm). Sensor data in the demo is simulated and labelled. |
+| ESP32 sensor hive | Firmware written; field installation is Days 26–40 of the plan |
+| Interviews, buyer survey, lab partner, real batch | Not done yet: Days 1–25 of the plan |
 
-The [WhatsApp delivery runbook](docs/16-WHATSAPP-DELIVERY-RUNBOOK.md) covers the new durable inbox/outbox, worker activation and administrator review. Local recovery tests pass; public callback activation and real phone delivery remain pending.
+All numbers, with sources: [fact sheet](docs/submission/FACT-SHEET.md).
 
-The [HTTP rehearsal and Amoy handoff](docs/17-HTTP-REHEARSAL-AND-AMOY-HANDOFF.md) records the standalone app's earlier full local lifecycle, signed-webhook integration, actual IPFS round trip and fail-closed Redis recovery, plus a seven-minute presentation sequence. Subsequent local browser/wallet acceptance is recorded in [final local integration](docs/20-FINAL-LOCAL-INTEGRATION.md); public-network acceptance remains open.
+**Two code lines.** The [live demo](https://100.24.80.15.sslip.io) runs registry v1 on Polygon Amoy. The current build (branch `codex/phased-integration`) runs registry v2: every step is signed by its actor, and a relayer pays the gas. v2 runs end to end on a local test chain and goes to Amoy first in the plan.
 
-The [release container checkpoint](docs/18-RELEASE-CONTAINER-CHECKPOINT.md) records fresh Linux images, merged configuration, restricted database grants and worker health/shutdown checks. Full evidence writes require the new evidence-storage override; public activation remains pending.
+## A three-minute tour
 
-The [MetaMask deployment flow and next steps](docs/19-METAMASK-DEPLOYMENT-AND-NEXT-STEPS.md) covers the administrator deployment page, transaction recovery, role enrollment and remaining live acceptance gates.
+1. **The rules.** Open [contracts/HoneyChain.sol](contracts/HoneyChain.sol):
+   - Only the current custodian can act on a batch.
+   - Only an enrolled lab that isn't the batch's own beekeeper can verify it.
+   - `packageBatch` refuses jar count × jar weight above the harvest, and refuses a second packing.
+2. **The buyer page.** It never says "verified" unless the lab report it re-downloads from IPFS hashes to the value on-chain. It shows MATCH, MISMATCH or UNAVAILABLE, plus any recall: [src/app/verify](src/app/verify).
+3. **Wallet-free approval.** The farmer taps Approve in WhatsApp, and the cooperative server signs with that farmer's key, kept encrypted ([src/lib/chain/managed-signing.ts](src/lib/chain/managed-signing.ts)). The chain records the farmer's own address. Rehearse it with `node scripts/with-integration-env.cjs scripts/verify-managed-approval.cjs`.
+4. **Evidence.**
+   - Screenshots and test reports: [docs/qa](docs/qa).
+   - Drawings: [docs/submission/DESIGN-DRAWINGS.html](docs/submission/DESIGN-DRAWINGS.html).
+   - Full test run: [docs/submission/TEST-RUN-2026-10-30.md](docs/submission/TEST-RUN-2026-10-30.md).
 
-Start with the [audit and improvement dossier](docs/README.md). The latest [hive firmware and bench plan](docs/14-HIVE-FIRMWARE-AND-BENCH-PLAN.md) covers the reference ESP32 source, persistent journal, pairing, sensor setup and physical acceptance gates. The [phone gateway record](docs/13-PHONE-GATEWAY-AND-OFFLINE-QUEUE.md) describes BLE transport, the account-scoped queue, authenticated MQTT relay and receipt lookup. The [cluster deployment and recovery record](docs/11-CLUSTER-DEPLOYMENT-AND-RECOVERY.md) covers compiled services, isolation, migrations and backup tooling. The [submission requirements](docs/07-SUBMISSION-REQUIREMENTS-AND-DOSSIER.md) distinguish required attachments from facts still to collect.
+## What it does not claim
 
-## Implemented
+- A chain record cannot prove what is inside a jar. It proves which lab vouched for which batch, and that no more jars were packed than the batch weighed.
+- A printed QR code can be photocopied. Copies are flagged by scan count and impossible travel, not blocked.
+- Varroa and hive scores are screening aids, never a diagnosis.
+- With wallet-free approval, the cooperative holds the farmer's key and uses it only on the farmer's tap. A farmer can move to their own wallet later.
+- The contract is a provenance registry, not an NFT.
 
-- Password accounts, server-managed roles, revocable sessions and owner-scoped application access.
-- Registry v2: strict custody lifecycle, independent lab commitment, permanent packaging count/mass limits, recall and OpenZeppelin ERC-2771 actor signatures.
-- Durable PostgreSQL operations with idempotency, wallet review/approval, a separate gas-paying relayer, receipt verification and recovery after process/RPC/database failure.
-- Exact-byte evidence hashes, explicit unavailable/mismatched states, serialized jar inventory and stable QR reprints. A copied QR can still be copied physically; anomaly checks are advisory.
-- Responsive light/dark interface and an illustrated scrolling hive → Bluetooth phone → MQTT → server/AI → blockchain → consumer journey.
-- Per-device signed telemetry, encrypted enrollment keys, replay/duplicate protection, source-separated charts, a session-based synthetic simulator and a QoS-1 MQTT bridge.
-- Phone gateway source: Web Bluetooth collection, persistent account queues, TLS MQTT relay, authenticated database receipts and explicit retry/error states. Browser and physical firmware acceptance remain pending.
-- Reference ESP32 firmware: sequence reservation in NVS, signed LittleFS journal, authenticated BLE transport, exact-receipt deletion, explicit USB provisioning/clock/calibration and separate sensor/simulation builds. Hardware validation remains pending.
-- Uncertainty-aware image screening and a labelled gross-scale trend scenario; no disease diagnosis or honey-yield accuracy claim.
-- WhatsApp identity resolution and harvest-intent links. Farmer signing enrollment remains pending; phone numbers are not converted into private keys.
-
-The contract is a provenance registry, not an ERC-721 NFT. A chain commitment records an actor's declaration; it cannot establish the physical purity of honey. Only use an independently obtained laboratory report as quality evidence.
-
-## Development
-
-Use the lockfile and read the installed Next.js guides before framework changes, as required by AGENTS.md.
+## Run it
 
 ```powershell
 npm ci
@@ -48,14 +54,29 @@ npm run test:chain
 npm run build -- --webpack
 ```
 
-For the PostgreSQL/Redis/Hardhat-backed workspace and integration tests, follow [the isolated local setup](docs/09-OPERATIONS-AND-LOCAL-INTEGRATION.md). It uses ignored private configuration and dedicated localhost ports. A fresh database migration and the additive scripts for existing databases are different rollout paths; review the setup before applying either.
+For the full local stack (PostgreSQL, Redis, Hardhat chain, workers and the WhatsApp webhook), follow the [local integration guide](docs/09-OPERATIONS-AND-LOCAL-INTEGRATION.md). It uses ignored private configuration and dedicated localhost ports. Read the installed Next.js guides before framework changes, as required by AGENTS.md.
 
-Production-style web preview: build, then `npm run preview:standalone`. Configure public browser settings before building and `APP_ORIGIN` for the server runtime. `npm run build:workers` compiles the separate chain/MQTT workers. The corrected Linux web/worker/migrator images built and passed local cluster acceptance checks. Follow document 11 before using the cluster Compose templates.
+## Engineering records
 
-## Verification and next work
+- **Architecture and audit:** [docs/README.md](docs/README.md), [target architecture](docs/02-TARGET-ARCHITECTURE.md).
+- **Chain:**
+  - [MetaMask deployment and role enrollment](docs/19-METAMASK-DEPLOYMENT-AND-NEXT-STEPS.md)
+  - [HTTP rehearsal and Amoy handoff](docs/17-HTTP-REHEARSAL-AND-AMOY-HANDOFF.md)
+  - [final local integration](docs/20-FINAL-LOCAL-INTEGRATION.md)
+- **WhatsApp:**
+  - [delivery runbook](docs/16-WHATSAPP-DELIVERY-RUNBOOK.md)
+  - [approval without a wallet](docs/22-WHATSAPP-APPROVAL-WITHOUT-WALLET.md)
+- **Devices:**
+  - [telemetry and AI](docs/10-DEVICE-TELEMETRY-AND-AI.md)
+  - [phone gateway](docs/13-PHONE-GATEWAY-AND-OFFLINE-QUEUE.md)
+  - [firmware and bench plan](docs/14-HIVE-FIRMWARE-AND-BENCH-PLAN.md)
+- **Operations:**
+  - [cluster deployment and recovery](docs/11-CLUSTER-DEPLOYMENT-AND-RECOVERY.md)
+  - [release containers](docs/18-RELEASE-CONTAINER-CHECKPOINT.md)
+  - [phased publication](docs/21-PHASED-PUBLICATION.md)
+- **Submission:**
+  - [requirements](docs/07-SUBMISSION-REQUIREMENTS-AND-DOSSIER.md)
+  - [Screen-1](docs/submission/SCREEN-1-FORM.md) and [Screen-2](docs/submission/SCREEN-2-FORM.md) text
+  - [validation sprint kit](docs/submission/VALIDATION-KIT.md)
 
-The latest phone-gateway checkpoint passed **132 unit tests and 12 PostgreSQL/MQTT/TLS integration tests**. Worker compilation, TypeScript and the Linux production web build passed. Lint reported zero errors and 49 warnings. The preceding deployment checkpoint passed 32 contract and 10 PostgreSQL/EVM tests, two-cluster HTTPS API/login/session/data checks and an encrypted database restore rehearsal. Browser observation remains blocked. These checks use synthetic local fixtures, not field evidence. See documents 11 and 13 for exact scopes and limitations.
-
-The firmware checkpoint additionally passed 15 host C++ protocol/journal tests, six Python USB-utility tests and one C++ → phone queue → TLS MQTT → PostgreSQL → receipt integration test. These use a host storage model and synthetic measurements. See document 14 and its verification record for the target compile result and physical limits; these checks do not replace ESP32 flash or radio tests.
-
-Next work includes physical offline/power-loss trials, actual browser/device acceptance, assisted farmer signing, post-snapshot chain recovery rehearsal, external-wallet acceptance, and calibrated field validation for AI and scale trends. [Authenticated storage receipts](docs/12-OFFLINE-DELIVERY-RECEIPTS.md) define the safe journal deletion boundary. The [roadmap](docs/03-IMPLEMENTATION-ROADMAP.md) and latest implementation notes track remaining work separately from completed checks.
+All test data is synthetic and labelled. The test accounts are not real farmers or labs.

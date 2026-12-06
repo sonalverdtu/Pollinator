@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Beekeeper Interview Sheet</title>
+<style>
+  :root { --ink: #111; --muted: #555; --rule: #999; --bg: #fff; --tint: #f3f3f3; }
+  @page { size: A4; margin: 10mm 11mm; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+         font: 9.6pt/1.32 "Segoe UI", "Nirmala UI", "Noto Sans Devanagari", "Mangal", Arial, sans-serif; }
+  .sheet { max-width: 190mm; margin: 0 auto; padding: 8px 12px; }
+  header { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 2px solid var(--ink); padding-bottom: 4px; }
+  h1 { font-size: 13pt; margin: 0; }
+  h1 small { font-weight: 400; color: var(--muted); font-size: 9pt; }
+  .meta { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px 10px; margin: 6px 0; }
+  .meta div { border-bottom: 1px solid var(--rule); padding-top: 9px; font-size: 8.5pt; color: var(--muted); }
+  .consent { background: var(--tint); padding: 6px 8px; margin: 6px 0; border-left: 3px solid var(--ink); }
+  .consent p { margin: 0 0 4px; }
+  h2 { font-size: 10.5pt; margin: 9px 0 3px; padding: 2px 6px; background: var(--ink); color: #fff; }
+  ol { margin: 0; padding-left: 0; list-style: none; counter-reset: q; }
+  li { margin: 0 0 3px; break-inside: avoid; }
+  .q { font-weight: 600; }
+  .q b { display: inline-block; min-width: 24px; }
+  .hi { display: block; padding-left: 24px; color: #222; font-weight: 400; }
+  .ans { display: block; margin-left: 24px; border-bottom: 1px solid var(--rule); height: 15px; }
+  .ans.tall { height: 30px; }
+  .opts { display: block; padding-left: 24px; }
+  .opts span { white-space: nowrap; margin-right: 10px; }
+  .box::before { content: "☐ "; }
+  .note { font-size: 8.5pt; color: var(--muted); }
+  .numbers { display: grid; grid-template-columns: repeat(4, 1fr); border: 1.5px solid var(--ink); margin-top: 4px; }
+  .numbers div { padding: 3px 5px 14px; border-right: 1px solid var(--rule); border-bottom: 1px solid var(--rule); font-size: 8.5pt; }
+  .page2 { break-before: page; }
+  .print { position: fixed; right: 16px; bottom: 16px; padding: 8px 14px; font: inherit; cursor: pointer; }
+  @media print { .print { display: none; } .sheet { padding: 0; } }
+</style>
+</head>
+<body>
+<button class="print" onclick="window.print()">Print / Save PDF</button>
+<div class="sheet">
+
+<header>
+  <h1>Beekeeper Interview — मधुमक्खी पालक से बातचीत <small>Team Forager · SEVA 2026</small></h1>
+  <span class="note">~20–25 min · one sheet per beekeeper</span>
+</header>
+
+<div class="meta">
+  <div>Code (B1/B2/B3)</div><div>Date / तारीख</div><div>Village / गाँव</div><div>Interviewer</div>
+</div>
+
+<div class="consent">
+  <p><b>Read aloud first / पहले पढ़कर सुनाएँ:</b> हम DTU के छात्र हैं और मधुमक्खी पालकों के लिए WhatsApp से चलने वाला एक प्रोटोटाइप बना रहे हैं। हम आपके अनुभव पर 20 मिनट बात करना चाहते हैं। जवाब देना आपकी मर्ज़ी है, आप कभी भी रुक सकते हैं। आपका नाम और नंबर सार्वजनिक नहीं होगा। हम किसी कमाई या इलाज का वादा नहीं कर रहे।</p>
+  <p class="note">We are DTU students building a WhatsApp-based prototype for beekeepers. Answering is voluntary; you can stop any time. We won't publish your name or number. We promise no income or treatment.</p>
+  <span class="box">बात करने की अनुमति / OK to interview</span>&nbsp;&nbsp;
+  <span class="box">फ़ोटो (बिना चेहरे) / photos, no face</span>&nbsp;&nbsp;
+  <span class="box">फ़ोटो (चेहरे के साथ) / photos with face</span>&nbsp;&nbsp;
+  <span class="box">ऑडियो/वीडियो / audio-video</span>&nbsp;&nbsp;
+  <span class="box">हमारे वीडियो में इस्तेमाल / use in our pitch video</span>
+</div>
+
+<h2>A. About you · आपके बारे में</h2>
+<ol>
+  <li><span class="q"><b>A1</b>How many years keeping bees? How many boxes now?</span>
+      <span class="hi">कितने साल से मधुमक्खी पालन कर रहे हैं? अभी कितने बक्से (कॉलोनी) हैं?</span><span class="ans"></span></li>
+  <li><span class="q"><b>A2</b>Do you move boxes with the seasons? Where to?</span>
+      <span class="hi">क्या आप मौसम के हिसाब से बक्से दूसरी जगह ले जाते हैं? कहाँ?</span><span class="ans"></span></li>
+</ol>
+
+<h2>B. Selling &amp; price · शहद बेचना और दाम</h2>
+<ol>
+  <li><span class="q"><b>B1</b>Last harvest: how many kg, which month, which flower?</span>
+      <span class="hi">पिछली बार कितना शहद निकला (किलो), किस महीने, किस फूल का — सरसों, सफ़ेदा, बरसीम, लीची, मिला-जुला?</span><span class="ans"></span></li>
+  <li><span class="q"><b>B2</b>Who did you sell it to?</span>
+      <span class="hi">आपने शहद किसे बेचा?</span>
+      <span class="opts"><span class="box">व्यापारी / trader</span><span class="box">प्रोसेसर-कंपनी / processor</span><span class="box">सहकारी-FPO / co-op</span><span class="box">सीधे ग्राहक / direct</span><span class="box">अपना ब्रांड / own brand</span></span></li>
+  <li><span class="q"><b>B3</b>Price you got (₹/kg)? How was it decided? Who checked quality or moisture?</span>
+      <span class="hi">आपको कितना दाम मिला (₹ प्रति किलो)? दाम कैसे तय हुआ? गुणवत्ता या नमी किसने जाँची?</span><span class="ans"></span></li>
+  <li><span class="q"><b>B4</b>Do you know what honey sells for in shops?</span>
+      <span class="hi">दुकान में शहद कितने का बिकता है, आपको पता है?</span><span class="ans"></span></li>
+  <li><span class="q"><b>B5</b>Has a buyer ever cut your price or returned honey over purity or moisture? Ask for one example.</span>
+      <span class="hi">क्या कभी खरीदार ने शुद्धता या नमी के नाम पर दाम काटा या शहद लौटाया? एक उदाहरण बताइए।</span><span class="ans"></span></li>
+  <li><span class="q"><b>B6</b>Does cheap or fake honey in the market hurt your sales?</span>
+      <span class="hi">क्या बाज़ार के सस्ते या नकली शहद से आपकी बिक्री पर असर पड़ता है?</span><span class="ans"></span></li>
+  <li><span class="q"><b>B7</b>If you could prove your honey is pure and from your boxes (lab test + QR), would buyers pay more? How much would you pay for one lab test?</span>
+      <span class="hi">अगर आप साबित कर सकें कि शहद शुद्ध है और आपके बक्सों का है (लैब टेस्ट + QR), तो क्या खरीदार ज़्यादा देंगे? एक लैब टेस्ट के लिए आप कितना दे सकते हैं?</span><span class="ans tall"></span></li>
+  <li><span class="q"><b>B8</b>Do you keep any record of harvest or sales? Registered on NBB / Madhukranti portal?</span>
+      <span class="hi">क्या आप शहद निकालने या बेचने का कोई हिसाब (डायरी, रजिस्टर) रखते हैं? क्या NBB / मधुक्रांति पोर्टल पर पंजीकरण है?</span><span class="ans"></span></li>
+</ol>
+
+<div class="page2"></div>
+
+<h2>C. Hive health &amp; losses · बक्सों की सेहत और नुकसान</h2>
+<ol>
+  <li><span class="q"><b>C1</b>How many colonies did you lose in the last 12 months? Main cause?</span>
+      <span class="hi">पिछले 12 महीनों में कितनी कॉलोनी ख़त्म हुईं या भाग गईं? मुख्य कारण?</span>
+      <span class="opts"><span class="box">गर्मी / heat</span><span class="box">वरोआ-माइट / varroa</span><span class="box">कीटनाशक / pesticide</span><span class="box">भाग जाना / swarming</span><span class="box">मोमी कीड़ा-चींटी / wax moth, ants</span><span class="box">चोरी / theft</span><span class="box">अन्य / other</span></span><span class="ans"></span></li>
+  <li><span class="q"><b>C2</b>How do you find out a box has a problem? How often do you open the boxes?</span>
+      <span class="hi">आपको कैसे पता चलता है कि बक्से में दिक्कत है? कितने दिन में बक्सा खोलते हैं?</span><span class="ans"></span></li>
+  <li><span class="q"><b>C3</b>How do you check for and treat varroa? What does it cost?</span>
+      <span class="hi">वरोआ की जाँच और इलाज कैसे करते हैं? कितना ख़र्च आता है?</span><span class="ans"></span></li>
+</ol>
+
+<h2>D. Phone &amp; access · फ़ोन और पहुँच</h2>
+<ol>
+  <li><span class="q"><b>D1</b>Phone and WhatsApp use</span>
+      <span class="opts"><span class="box">स्मार्टफ़ोन / smartphone</span><span class="box">कीपैड / keypad</span><span class="box">WhatsApp</span><span class="box">वॉइस नोट भेजते हैं / sends voice notes</span><span class="box">बक्सों पर नेटवर्क / network at apiary</span></span></li>
+  <li><span class="q"><b>D2</b>Preferred language</span>
+      <span class="opts"><span class="box">हिंदी</span><span class="box">हरियाणवी</span><span class="box">पंजाबी</span><span class="box">English</span></span></li>
+  <li><span class="q"><b>D3</b>Have you used any app or website for beekeeping, prices or govt schemes? Who helps you with it?</span>
+      <span class="hi">क्या आपने कभी मधुमक्खी पालन, दाम या सरकारी योजना के लिए कोई ऐप या वेबसाइट इस्तेमाल की? इसमें कौन मदद करता है?</span><span class="ans"></span></li>
+</ol>
+
+<h2>E. Show the prototype · प्रोटोटाइप दिखाएँ</h2>
+<ol>
+  <li><span class="q"><b>E1</b>Let them send a voice note to the bot: "आज शहद का भाव क्या है?" Did it understand? Write their reaction in their words.</span>
+      <span class="hi">उनसे बॉट को वॉइस नोट भिजवाएँ। क्या बॉट ने समझा? उनकी प्रतिक्रिया उन्हीं के शब्दों में लिखें।</span><span class="ans tall"></span></li>
+  <li><span class="q"><b>E2</b>Show the QR verify page on a jar. Would a buyer trust this?</span>
+      <span class="hi">QR स्कैन करके जाँच वाला पेज दिखाएँ। क्या खरीदार इस पर भरोसा करेगा?</span><span class="ans"></span></li>
+  <li><span class="q"><b>E3</b>If one sensor box per apiary sent WhatsApp alerts (heat, swarming, weight drop), would it help? Would you or a co-op pay for it? How much?</span>
+      <span class="hi">अगर हर जगह एक सेंसर वाला बक्सा WhatsApp पर चेतावनी भेजे (गर्मी, भागना, वज़न घटना), तो क्या काम आएगा? क्या आप या सहकारी समिति इसके पैसे देंगे? कितने?</span><span class="ans"></span></li>
+  <li><span class="q"><b>E4</b>What would stop you from using it?</span>
+      <span class="hi">किस वजह से आप इसे इस्तेमाल नहीं करेंगे?</span><span class="ans"></span></li>
+  <li><span class="q"><b>E5</b>Your biggest problem in beekeeping right now (their exact words).</span>
+      <span class="hi">अभी मधुमक्खी पालन में आपकी सबसे बड़ी परेशानी क्या है? (उन्हीं के शब्दों में)</span><span class="ans tall"></span></li>
+</ol>
+
+<h2>Quick numbers for the slides</h2>
+<div class="numbers">
+  <div>Boxes now</div><div>Last harvest (kg)</div><div>Price got (₹/kg)</div><div>Shop price seen (₹/kg)</div>
+  <div>Colonies lost (12 mo)</div><div>Smartphone + WhatsApp? Y/N</div><div>Bot understood voice? Y/N</div><div>Would try it? Y/N</div>
+</div>
+
+<h2>Photos &amp; clips (only what was consented)</h2>
+<span class="opts" style="padding-left:0">
+  <span class="box">boxes in the field</span><span class="box">extraction / storage (drums, tins)</span><span class="box">how honey is sold or labelled</span>
+  <span class="box">brood frame close-up → run Varroa scan on the spot</span><span class="box">beekeeper using the bot</span><span class="box">30–60 s clip: "my biggest problem is…"</span>
+</span>
+<p class="note">Notes: mark <b>S</b> = we saw it, <b>T</b> = they told us. Keep names and phone numbers in private notes only; use the code (B1, B2, B3) in slides and forms. Describe it as a student prototype.</p>
+
+</div>
+</body>
+</html>
