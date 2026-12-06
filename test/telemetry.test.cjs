@@ -50,6 +50,17 @@ test('weight changes require measured values and a bounded observation interval'
   assert.equal(calculateHiveHealth({...base,previousTimestamp:new Date(+now-1000)}).metrics.weightDeltaKg,null);
   assert.equal(calculateHiveHealth({...base,previousTimestamp:new Date(+now-2*86400000)}).metrics.weightDeltaKg,null);
 });
+test('a sudden weight drop within two hours prompts a swarm inspection without changing the climate score', () => {
+  const now = new Date(), base={tempC:35,humidityPct:58,timestamp:now,source:'DEVICE'};
+  const swarm = calculateHiveHealth({...base,weightKg:38.2,previousWeightKg:40,previousTimestamp:new Date(+now-20*60000)});
+  assert.equal(swarm.score,100); assert.equal(swarm.status,'INSPECT'); assert.equal(swarm.metrics.weightStatus,'SUDDEN_DROP');
+  assert.match(swarm.insights[0],/possible swarm/);
+  // The same loss spread over a day is ordinary consumption, and small drops are noise.
+  assert.equal(calculateHiveHealth({...base,weightKg:38.2,previousWeightKg:40,previousTimestamp:new Date(+now-6*3600000)}).status,'WITHIN_RANGE');
+  assert.equal(calculateHiveHealth({...base,weightKg:39.5,previousWeightKg:40,previousTimestamp:new Date(+now-20*60000)}).status,'WITHIN_RANGE');
+  // Climate examples from the deck still hold.
+  assert.equal(calculateHiveHealth({tempC:40,humidityPct:75,timestamp:now,source:'SIMULATED'}).score,41);
+});
 test('bounded ingestion rejects an oversized stream without trusting Content-Length', async () => {
   const request = new Request('http://localhost/api/sensor-data',{method:'POST',body:new ReadableStream({start(c){c.enqueue(new Uint8Array(4097));c.close();}}),duplex:'half'});
   await assert.rejects(boundedBody(request,4096), error=>error.status===413);

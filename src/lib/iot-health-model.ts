@@ -10,6 +10,8 @@ export interface HiveHealthAssessment {
   metrics: { tempScore: number | null; tempStatus: string; humidityScore: number | null; humidityStatus: string; weightDeltaKg: number | null; weightStatus: string };
   insights: string[]; recommendations: string[];
 }
+export const SUDDEN_DROP_KG = 1;
+export const SUDDEN_DROP_WINDOW_MS = 2 * 3600000;
 export function calculateHiveHealth(t: HiveTelemetry, now = new Date()): HiveHealthAssessment {
   const currentTime = t.timestamp ? new Date(t.timestamp).getTime() : NaN;
   const age = now.getTime() - currentTime;
@@ -23,12 +25,17 @@ export function calculateHiveHealth(t: HiveTelemetry, now = new Date()): HiveHea
   const tempScore = t.tempC == null ? null : tempStatus === 'IN_CONFIGURED_BAND' ? 100 : Math.max(0, 100 - Math.abs(t.tempC - 35) * 15);
   const humidityScore = t.humidityPct == null ? null : humidityStatus === 'IN_CONFIGURED_BAND' ? 100 : Math.max(0, 100 - Math.abs(t.humidityPct - 57.5) * 2);
   const score = usable ? Math.round(tempScore! * 0.6 + humidityScore! * 0.4) : null;
-  const status = score == null ? 'INSUFFICIENT_DATA' : score < 50 ? 'INSPECT' : score < 85 ? 'ATTENTION' : 'WITHIN_RANGE';
+  // A departing swarm takes roughly 1-3 kg of bees and honey within minutes; robbing also removes weight quickly.
+  const suddenDrop = delta != null && delta <= -SUDDEN_DROP_KG && interval <= SUDDEN_DROP_WINDOW_MS;
+  const status = score == null ? 'INSUFFICIENT_DATA' : score < 50 || suddenDrop ? 'INSPECT' : score < 85 ? 'ATTENTION' : 'WITHIN_RANGE';
   const insights = score == null ? ['Fresh, attributed temperature and humidity readings are required. Missing or stale data is not a healthy result.']
     : ['Sensor readings were compared with prototype configuration bands. This does not establish colony health, disease or nectar flow.'];
   if (delta != null) insights.push('Observed weight change: ' + delta + ' kg over ' + Math.round(interval / 60000) + ' minutes. Harvests, rain and handling can change scale weight.');
+  if (suddenDrop && score != null) insights.unshift('Sudden weight drop of ' + Math.abs(delta!) + ' kg in ' + Math.round(interval / 60000) + ' minutes: a possible swarm or robbing, unless honey was just harvested.');
   if (t.source === 'SIMULATED') insights.unshift('Synthetic readings: demonstration only.');
-  return { ruleVersion: 'inspection-rules-v2', score, status, statusColor: score == null ? '#94a3b8' : score < 50 ? '#ef4444' : score < 85 ? '#f59e0b' : '#10b981',
-    metrics: { tempScore, tempStatus, humidityScore, humidityStatus, weightDeltaKg: delta, weightStatus: delta == null ? 'INSUFFICIENT_COMPARABLE_DATA' : 'OBSERVED_CHANGE' },
-    insights, recommendations: score == null ? ['Check device enrollment, placement, clock, connectivity and sensor calibration.'] : status === 'WITHIN_RANGE' ? [] : ['Check sensor placement and calibration, then inspect the hive with a trained beekeeper. Sensor rules do not prescribe treatment.'] };
+  return { ruleVersion: 'inspection-rules-v3', score, status, statusColor: score == null ? '#94a3b8' : status === 'INSPECT' ? '#ef4444' : score < 85 ? '#f59e0b' : '#10b981',
+    metrics: { tempScore, tempStatus, humidityScore, humidityStatus, weightDeltaKg: delta, weightStatus: delta == null ? 'INSUFFICIENT_COMPARABLE_DATA' : suddenDrop ? 'SUDDEN_DROP' : 'OBSERVED_CHANGE' },
+    insights, recommendations: score == null ? ['Check device enrollment, placement, clock, connectivity and sensor calibration.'] : status === 'WITHIN_RANGE' ? []
+      : suddenDrop ? ['Check the hive and nearby branches for a swarm, and the entrance for robbing, with a trained beekeeper. Sensor rules do not prescribe treatment.']
+      : ['Check sensor placement and calibration, then inspect the hive with a trained beekeeper. Sensor rules do not prescribe treatment.'] };
 }
